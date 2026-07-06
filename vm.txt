@@ -1,0 +1,58 @@
+# commande ssh
+ssh mivogel@127.0.0.1 -p 2222
+
+### corr
+docker stop $(docker ps -qa); docker rm $(docker ps -qa); docker rmi -f $(docker images -qa); docker volume rm $(docker volume ls -q); docker network rm $(docker network ls -q) 2>/dev/null
+
+#wordpress
+Site : https://mivogel.42.fr
+Admin : https://mivogel.42.fr/wp-admin
+Login admin : user / admin_password
+Login utilisateur : visitor / password
+
+#mariadb
+docker exec -it mariadb mysql -u user -ppassword
+SHOW DATABASES;
+USE database;
+SHOW TABLES;
+SELECT * FROM wp_users;
+EXIT;
+
+---
+
+### setup
+# Mise à jour et installation des prérequis
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl gnupg
+
+# Ajout de la clé GPG de Docker
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+
+# Ajout du dépôt Docker
+echo \
+  "deb [arch="$(dpkg --print-architecture)" signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian \
+  "$(. /etc/os-release && echo "$VERSION_CODENAME")" stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# Installation finale
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin make
+
+# Ajouter l'utilisateur au groupe docker
+sudo usermod -aG docker $USER
+newgrp docker
+# OU logout/login pour que les changements prennent effet
+
+# Configuration du /etc/hosts (obligatoire pour Inception)
+echo "127.0.0.1 mivogel.42.fr" | sudo tee -a /etc/hosts
+
+# Création des répertoires pour les volumes Docker
+sudo mkdir -p /home/mivogel/data/wordpress
+sudo mkdir -p /home/mivogel/data/mariadb
+sudo chown -R $USER:$USER /home/mivogel/data
+
+# Vérifier que Docker fonctionne
+docker --version
+docker compose version
